@@ -1,0 +1,52 @@
+Load the zbar DLL of conda-forge on Windows
+
+Upstream only looks for the DLLs bundled in its Windows wheels.
+
+diff --git a/pyzbar/tests/test_zbar_library.py b/pyzbar/tests/test_zbar_library.py
+index 137568c..0e9157d 100644
+--- a/pyzbar/tests/test_zbar_library.py
++++ b/pyzbar/tests/test_zbar_library.py
+@@ -72,6 +72,17 @@ class TestLoad(unittest.TestCase):
+             res
+         )
+ 
++    def test_found_conda_windows(self):
++        "zbar found in a conda environment on Windows"
++        self.platform.system.return_value = 'Windows'
++        # Any existing file will do
++        with patch('pyzbar.zbar_library._conda_dll', autospec=True,
++                   return_value=Path(__file__)):
++            res = zbar_library.load()
++
++        self.cdll.LoadLibrary.assert_called_once_with(str(Path(__file__)))
++        self.assertEqual((self.cdll.LoadLibrary.return_value, []), res)
++
+     def test_found_second_attempt_windows(self):
+         "zbar found on the second attempt on Windows"
+         self.platform.system.return_value = 'Windows'
+diff --git a/pyzbar/zbar_library.py b/pyzbar/zbar_library.py
+index b63108c..d7da5c3 100644
+--- a/pyzbar/zbar_library.py
++++ b/pyzbar/zbar_library.py
+@@ -30,10 +30,21 @@ def _windows_fnames():
+     return fname, dependencies
+ 
+ 
++def _conda_dll():
++    """Path of the DLL installed by conda-forge's zbar package on Windows.
++    """
++    return Path(sys.base_prefix).joinpath('Library', 'bin', 'zbar-0.dll')
++
++
+ def load():
+     """Loads the libzar shared library and its dependencies.
+     """
+     if 'Windows' == platform.system():
++        # The DLLs that zbar depends on are found in the same directory
++        conda_dll = _conda_dll()
++        if conda_dll.is_file():
++            return cdll.LoadLibrary(str(conda_dll)), []
++
+         # Possible scenarios here
+         #   1. Run from source, DLLs are in pyzbar directory
+         #       cdll.LoadLibrary() imports DLLs in repo root directory

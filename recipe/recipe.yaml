@@ -10,6 +10,8 @@ package:
 source:
   url: https://github.com/NaturalHistoryMuseum/pyzbar/archive/v${{ version }}.tar.gz
   sha256: 6b84ec4c1f36df590c65b610a7757ef8829f202a7df210d2891e6592a8bee8bb
+  patches:
+    - patches/0001-load-conda-zbar-dll.patch
 
 build:
   number: 2
