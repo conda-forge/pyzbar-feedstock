@@ -1,0 +1,72 @@
+schema_version: 1
+
+context:
+  version: "0.1.9"
+
+package:
+  name: pyzbar
+  version: ${{ version }}
+
+source:
+  url: https://github.com/NaturalHistoryMuseum/pyzbar/archive/v${{ version }}.tar.gz
+  sha256: 6b84ec4c1f36df590c65b610a7757ef8829f202a7df210d2891e6592a8bee8bb
+  patches:
+    - patches/0001-load-conda-zbar-dll.patch
+
+build:
+  number: 2
+  noarch: python
+  python:
+    entry_points:
+      - read_zbar = pyzbar.scripts.read_zbar:main
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - setuptools
+  run:
+    - python >=${{ python_min }}
+    - zbar
+
+tests:
+  - python:
+      imports:
+        - pyzbar
+        # loads the zbar library
+        - pyzbar.pyzbar
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - script: run_test.py
+    requirements:
+      run:
+        - pillow
+    files:
+      source:
+        - pyzbar/tests/*.png
+  - script:
+      - read_zbar --help
+      - read_zbar pyzbar/tests/qrcode.png
+    requirements:
+      run:
+        - pillow
+    files:
+      source:
+        - pyzbar/tests/qrcode.png
+
+about:
+  license: MIT
+  license_file: LICENSE.txt
+  summary: Read one-dimensional barcodes and QR codes from Python using the zbar library.
+  homepage: https://github.com/NaturalHistoryMuseum/pyzbar
+  repository: https://github.com/NaturalHistoryMuseum/pyzbar
+  documentation: https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/README.rst
+
+extra:
+  recipe-maintainers:
+    - carlodri
+    - Ryan-Dmello
+    - bollwyvl
+    - mrakitin
