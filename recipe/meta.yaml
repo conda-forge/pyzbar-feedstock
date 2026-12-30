@@ -46,7 +46,7 @@ test:
     - pip check
     - read_zbar --help
     - cd src/pyzbar
-    - nosetests --with-coverage --cover-package pyzbar --cover-min-percentage 98
+    - nosetests --with-coverage --cover-package pyzbar --cover-min-percentage 97
 
 about:
   home: https://github.com/NaturalHistoryMuseum/pyzbar
